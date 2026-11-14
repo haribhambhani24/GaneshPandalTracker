@@ -184,7 +184,14 @@ export const SearchBarWithSuggestions: React.FC<SearchBarWithSuggestionsProps> =
                   {t.clearRecentSearches}
                 </button>
               </div>
-              <ul className="max-h-60 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-700/40">
+              <ul
+                className="max-h-60 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-700/40 overscroll-contain"
+                style={{
+                  WebkitOverflowScrolling: 'touch',
+                  touchAction: 'pan-y',
+                  overscrollBehavior: 'contain',
+                }}
+              >
                 {recentSearchesList.map((term) => (
                   <li
                     key={term}
@@ -219,7 +226,14 @@ export const SearchBarWithSuggestions: React.FC<SearchBarWithSuggestionsProps> =
                 </span>
               </div>
 
-              <ul className="max-h-72 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-700/40">
+              <ul
+                className="max-h-72 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-700/40 overscroll-contain"
+                style={{
+                  WebkitOverflowScrolling: 'touch',
+                  touchAction: 'pan-y',
+                  overscrollBehavior: 'contain',
+                }}
+              >
                 {suggestions.map((pandal, idx) => {
                   const distanceKm = distancesMap?.get(pandal.id);
                   const isHighlighted = idx === highlightedIndex;

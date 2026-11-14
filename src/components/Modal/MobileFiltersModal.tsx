@@ -95,16 +95,16 @@ export const MobileFiltersModal: React.FC<MobileFiltersModalProps> = ({
     >
       {/* Bottom Sheet Drawer */}
       <div
-        className="bg-white dark:bg-stone-900 rounded-t-3xl border-t border-stone-200 dark:border-stone-800 shadow-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200"
+        className="bg-white dark:bg-stone-900 rounded-t-3xl border-t border-stone-200 dark:border-stone-800 shadow-2xl max-h-[85vh] max-h-[85dvh] flex flex-col min-h-0 overflow-hidden animate-in slide-in-from-bottom duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag Handle Indicator */}
-        <div className="pt-3 pb-1 flex justify-center">
+        <div className="pt-3 pb-1 flex justify-center shrink-0">
           <div className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700" />
         </div>
 
         {/* Sheet Header */}
-        <div className="px-5 py-3 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+        <div className="px-5 py-3 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <h2 id="mobile-filters-title" className="text-lg font-bold text-stone-900 dark:text-stone-100">
               {t.filtersModalTitle || t.filtersButton}
@@ -124,7 +124,14 @@ export const MobileFiltersModal: React.FC<MobileFiltersModalProps> = ({
         </div>
 
         {/* Sheet Body */}
-        <div className="p-5 space-y-5 overflow-y-auto no-scrollbar">
+        <div
+          className="flex-1 min-h-0 p-5 space-y-5 overflow-y-auto no-scrollbar overscroll-contain"
+          style={{
+            WebkitOverflowScrolling: 'touch',
+            touchAction: 'pan-y',
+            overscrollBehavior: 'contain',
+          }}
+        >
           {/* Walking Tours Action */}
           {onOpenCircuits && (
             <div>

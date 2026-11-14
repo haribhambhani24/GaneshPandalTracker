@@ -1,8 +1,9 @@
 import React from 'react';
 import { Compass, Locate, Minus, Plus } from 'lucide-react';
 import { useI18n } from '../../context/I18nContext';
+import type { BottomSheetSnap } from '../BottomSheet/PandalBottomSheet';
 
-interface MapControlsProps {
+export interface MapControlsProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onLocateMe: () => void;
@@ -11,6 +12,7 @@ interface MapControlsProps {
   canZoomIn?: boolean;
   canZoomOut?: boolean;
   isSheetOpen?: boolean;
+  sheetSnap?: BottomSheetSnap;
 }
 
 export const MapControls: React.FC<MapControlsProps> = ({
@@ -22,16 +24,33 @@ export const MapControls: React.FC<MapControlsProps> = ({
   canZoomIn = true,
   canZoomOut = true,
   isSheetOpen = false,
+  sheetSnap = 'half',
 }) => {
   const { t } = useI18n();
 
+  // Position classes: follow sheet height when open, never cover sheet content
+  const getPositionClasses = () => {
+    if (!isSheetOpen) {
+      return 'right-3.5 bottom-24 sm:bottom-10 sm:right-6';
+    }
+
+    // When sheet is at full height on mobile, hide the controls so they never overlap
+    if (sheetSnap === 'full') {
+      return 'hidden md:flex md:bottom-10 md:right-[412px] lg:right-[444px]';
+    }
+
+    // At peek height (~38dvh), sit neatly above peek sheet
+    if (sheetSnap === 'peek') {
+      return 'right-3.5 bottom-[calc(38dvh+14px)] md:bottom-10 md:right-[412px] lg:right-[444px]';
+    }
+
+    // At half height (~64dvh), sit neatly above half sheet
+    return 'right-3.5 bottom-[calc(64dvh+14px)] md:bottom-10 md:right-[412px] lg:right-[444px]';
+  };
+
   return (
     <div
-      className={`absolute z-[1005] flex flex-col gap-2 pointer-events-auto transition-all duration-300 ease-out ${
-        isSheetOpen
-          ? 'right-3.5 top-32 md:top-auto md:bottom-10 md:right-[412px] lg:right-[444px]'
-          : 'right-3.5 bottom-24 sm:bottom-10 sm:right-6'
-      }`}
+      className={`absolute z-[400] flex flex-col gap-2 pointer-events-auto transition-all duration-300 ease-out ${getPositionClasses()}`}
     >
       {/* Locate Me button */}
       <button
@@ -83,4 +102,3 @@ export const MapControls: React.FC<MapControlsProps> = ({
     </div>
   );
 };
-

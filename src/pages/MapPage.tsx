@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { LeafletMap, type LeafletMapRef } from '../components/Map/LeafletMap';
 import { MUMBAI_CENTER } from '../utils/geoUtils';
@@ -6,7 +6,7 @@ import { Navbar } from '../components/Header/Navbar';
 import { FestivalCountdownBanner } from '../components/Banner/FestivalCountdownBanner';
 import { FilterChips } from '../components/Filters/FilterChips';
 import { MapControls } from '../components/Controls/MapControls';
-import { PandalBottomSheet } from '../components/BottomSheet/PandalBottomSheet';
+import { PandalBottomSheet, type BottomSheetSnap } from '../components/BottomSheet/PandalBottomSheet';
 import { PandalListView } from '../components/ListView/PandalListView';
 import { LocationDeniedModal } from '../components/Modal/LocationDeniedModal';
 import { PrePromptGpsModal } from '../components/Modal/PrePromptGpsModal';
@@ -81,6 +81,7 @@ export const MapPage: React.FC = () => {
   const [isLiveGuidance, setIsLiveGuidance] = useState<boolean>(false);
   const [isOffRoute, setIsOffRoute] = useState<boolean>(false);
   const [multiStopWaypoints, setMultiStopWaypoints] = useState<{ lat: number; lng: number; label: string }[] | null>(null);
+  const [sheetSnap, setSheetSnap] = useState<BottomSheetSnap>('half');
 
   // Preserve map center and zoom in sessionStorage
   const [mapCenter, setMapCenter] = useState<[number, number]>(() => {
@@ -203,10 +204,12 @@ export const MapPage: React.FC = () => {
 
   const handleSelectPandal = (pandal: Pandal) => {
     setSelectedPandal(pandal);
+    setSheetSnap('half');
   };
 
   const handleSelectSuggestion = (pandal: Pandal) => {
     setSelectedPandal(pandal);
+    setSheetSnap('half');
     const nextSeq = zoomCounter + 1;
     setZoomCounter(nextSeq);
     setZoomTarget({
@@ -220,9 +223,10 @@ export const MapPage: React.FC = () => {
     }
   };
 
-  const handleCloseDetail = () => {
+  const handleCloseDetail = useCallback(() => {
     setSelectedPandal(null);
-  };
+    setSheetSnap('half');
+  }, [setSelectedPandal]);
 
   // Near Me trigger with pre-prompt explanation
   const handleToggleNearMe = async () => {
@@ -516,6 +520,7 @@ export const MapPage: React.FC = () => {
     setActiveCircuit(null);
     setMyDarshanFilterOnly(false);
     setSelectedPandal(null);
+    setSheetSnap('half');
     setIsListView(false);
     setSortByDistance(false);
 
@@ -828,6 +833,7 @@ export const MapPage: React.FC = () => {
               onResetCenter={handleResetCenter}
               locating={locating}
               isSheetOpen={!!selectedPandal && !navDestinationPandal}
+              sheetSnap={sheetSnap}
             />
 
             {/* Floating Navigation Directions Panel */}
@@ -885,6 +891,8 @@ export const MapPage: React.FC = () => {
                 pandal={selectedPandal}
                 onClose={handleCloseDetail}
                 userDistanceKm={userDistanceKm}
+                snap={sheetSnap}
+                onSnapChange={setSheetSnap}
               />
             )}
           </>
